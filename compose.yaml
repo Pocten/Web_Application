@@ -1,0 +1,38 @@
+# Site and database on your own computer:
+#   docker compose up --build
+# after putting DB_PASSWORD into a .env file next to this one (see README). Site: http://localhost:8080
+services:
+  db:
+    image: mariadb:lts
+    environment:
+      MARIADB_DATABASE: alkas
+      MARIADB_USER: alkas
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: alkas
+      DB_USER: alkas
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  data:

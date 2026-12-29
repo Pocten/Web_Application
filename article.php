@@ -1,5 +1,6 @@
+<?php require_once __DIR__ . '/blocks/session.php'; ?>
 <?php
-  if($_COOKIE['login'] == '') {
+  if(current_user() === null) {
     header('Location: reg.php');
     exit();
   }
@@ -57,7 +58,7 @@
   </main>
 
   <?php require 'blocks/footer.php'; ?>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
 
   <script>
     $('#article_send').click(function () {
@@ -76,7 +77,7 @@
             $('#article_send').text('Vše je připraveno');
             $('#errorBlock').hide();
             setTimeout(function(){ 
-              window.location.href = "http://wa.toad.cz/~iastrnik/index.php";
+              window.location.href = "index.php";
             }, 200);
           } else {
             $('#errorBlock').show();

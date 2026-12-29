@@ -1,30 +1,32 @@
 <?php
+  require_once __DIR__ . '/blocks/session.php';
   require_once 'mysql_connect.php';
 
-  if (isset($_POST['username']) && isset($_POST['mess'])) {
-    $username = trim(filter_var($_POST['username'], FILTER_SANITIZE_STRING));
-    $mess = trim(filter_var($_POST['mess'], FILTER_SANITIZE_STRING));
+  $id = (int) ($_GET['id'] ?? 0);
+  $query = $pdo->prepare('SELECT * FROM `articles` WHERE `id` = :id');
+  $query->execute(['id' => $id]);
+  $article = $query->fetch(PDO::FETCH_OBJ);
 
-    $sql = 'INSERT INTO comments(name, mess, article_id) VALUES(?, ?, ?)';
-    $query = $pdo->prepare($sql);
-    $query->execute([$username, $mess, $_GET['id']]);
-    header("Location: http://wa.toad.cz/~iastrnik/news.php?id={$_GET['id']}");
+  if (!$article) {
+    http_response_code(404);
+    require 'error.php';
     exit();
   }
 
+  // comments are for people who are signed in
+  if (current_user() !== null && field('username') !== '' && field('mess') !== '') {
+    $query = $pdo->prepare('INSERT INTO comments(name, mess, article_id) VALUES(?, ?, ?)');
+    $query->execute([field('username'), field('mess'), $id]);
+    header("Location: news.php?id=$id");
+    exit();
+  }
 ?>
 
 <!DOCTYPE html>
 <html lang="cs">
 <head>
   <?php
-    $sql = 'SELECT * FROM `articles` WHERE `id` = :id';
-    $query = $pdo->prepare($sql);
-    $query->execute(['id' => $_GET['id']]);
-
-    $article = $query->fetch(PDO::FETCH_OBJ);
-
-    $website_title = $article->title;
+    $website_title = h($article->title);
     require 'blocks/head.php';
   ?>
 </head>
@@ -35,30 +37,30 @@
     <div class="row">
       <div class="col-md-8 mb-3">
         <div class="jumbotron">
-          <h1><?=$article->title?></h1>
-          <p><b>Autor článku:</b> <mark><?=$article->avtor?></mark></p>
+          <h1><?=h($article->title)?></h1>
+          <p><b>Autor článku:</b> <mark><?=h($article->avtor)?></mark></p>
           <?php
-            $date = date('d ', $article->date);
-            $array = ["Ledna", "Února", "Března", "Dubna", "Května", "Června", "Července", "Srpna", "Září", "října", "Listopadu", "Prosince"];
-            $date .= $array[date('n', $article->date) - 1];
+            $date = date('j. ', $article->date);
+            $array = ["Ledna", "Února", "Března", "Dubna", "Května", "Června", "Července", "Srpna", "Září", "Října", "Listopadu", "Prosince"];
+            $date .= $array[(int) date('n', $article->date) - 1];
             $date .= date(' H:i', $article->date);
           ?>
           <p><b>Čas publikace:</b> <u><?=$date?></u></p>
           <p>
-            <?=$article->intro?>
+            <?=nl2br(h($article->intro))?>
             <br><br>
-            <?=$article->text?>
+            <?=nl2br(h($article->text))?>
           </p>
         </div>
 
         <?php
-          if (isset($_COOKIE["login"])):
+          if (current_user() !== null):
         ?>
 
         <h3 class="mt-5">Komentáře</h3>
-        <form action="news.php?id=<?=$_GET['id']?>" method="post">
+        <form action="news.php?id=<?=$id?>" method="post">
           <label for="username">Váše jmeno:</label>
-          <input type="text" name="username" value="<?=$_COOKIE['login']?>" id="username" class="form-control">
+          <input type="text" name="username" value="<?=h(current_user())?>" id="username" class="form-control">
 
           <label for="mess">Zpráva:</label>
           <textarea name="mess" id="mess" class="form-control"></textarea>
@@ -84,15 +86,15 @@
 
           $sql = 'SELECT * FROM `comments` WHERE `article_id` = :id ORDER BY `id` DESC';
           $query = $pdo->prepare($sql);
-          $query->execute(['id' => $_GET['id']]);
+          $query->execute(['id' => $id]);
           $comments = $query->fetchAll(PDO::FETCH_OBJ);
 
           
 
           foreach ($comments as $comment) {
             echo "<div class='alert alert-info mb-2'>
-              <h4>$comment->name</h4>
-              <p>$comment->mess</p>
+              <h4>".h($comment->name)."</h4>
+              <p>".nl2br(h($comment->mess))."</p>
             </div>";
           }
         ?>

@@ -1,14 +1,16 @@
 <?php
-  $username = trim(filter_var($_POST['username'], FILTER_SANITIZE_STRING));
-  $email = trim(filter_var($_POST['email'], FILTER_SANITIZE_EMAIL));
-  $mess = trim(filter_var($_POST['mess'], FILTER_SANITIZE_STRING));
+  require_once '../blocks/session.php';
+
+  $username = field('username');
+  $email = filter_var(field('email'), FILTER_SANITIZE_EMAIL);
+  $mess = field('mess');
 
   $error = '';
-  if(strlen($username) <= 3)
+  if(mb_strlen($username) <= 3)
     $error = 'Zadejte jmeno';
-  else if(strlen($email) <= 3)
+  else if(!filter_var($email, FILTER_VALIDATE_EMAIL))
     $error = 'Zadejte e-mail';
-  else if(strlen($mess) <= 3)
+  else if(mb_strlen($mess) <= 3)
     $error = 'Zadejte svoji zprávu';
 
   if($error != '') {
@@ -20,7 +22,10 @@
   $subject = "=?utf-8?B?".base64_encode("Новое сообщение с сайта")."?=";
   $headers = "From: $email\r\nReply-to: $email\r\nContent-type: text/html; charset=utf-8\r\n";
 
-  mail($my_email, $subject, $mess, $headers);
+  if(!@mail($my_email, $subject, h($mess), $headers)) {
+    echo 'Zprávu se teď nepodařilo odeslat';
+    exit();
+  }
 
   echo 'Hotovo';
 ?>

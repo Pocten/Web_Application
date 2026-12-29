@@ -1,14 +1,21 @@
 <?php
-  $title = trim(filter_var($_POST['title'], FILTER_SANITIZE_STRING));
-  $intro = trim(filter_var($_POST['intro'], FILTER_SANITIZE_STRING));
-  $text = trim($_POST['text']);
+  require_once '../blocks/session.php';
+
+  if(current_user() === null) {
+    echo 'Nejdřív se přihlaste';
+    exit();
+  }
+
+  $title = field('title');
+  $intro = field('intro');
+  $text = field('text');
 
   $error = '';
-  if(strlen($title) <= 3)
+  if(mb_strlen($title) < 3)
     $error = 'Zadejte název článku';
-  else if(strlen($intro) <= 15)
+  else if(mb_strlen($intro) < 15)
     $error = 'Zadejte intro článku';
-  else if(strlen($text) <= 20)
+  else if(mb_strlen($text) < 20)
     $error = 'Zadejte text článku';
 
   if($error != '') {
@@ -18,9 +25,8 @@
 
   require_once '../mysql_connect.php';
 
-  $sql = 'INSERT INTO articles(title, intro, text, date, avtor) VALUES(?, ?, ?, ?, ?)';
-  $query = $pdo->prepare($sql);
-  $query->execute([$title, $intro, $text, time(), $_COOKIE['login']]);
+  $query = $pdo->prepare('INSERT INTO articles(title, intro, text, date, avtor) VALUES(?, ?, ?, ?, ?)');
+  $query->execute([$title, $intro, $text, time(), current_user()]);
 
   echo 'Hotovo';
 ?>
