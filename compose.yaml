@@ -1,6 +1,6 @@
 # Site and database on your own computer:
-#   DB_PASSWORD=pick-one docker compose up --build
-# (or put that line into a .env file next to this one). Site: http://localhost:8080
+#   docker compose up --build
+# after putting DB_PASSWORD into a .env file next to this one (see README). Site: http://localhost:8080
 services:
   db:
     image: mariadb:lts

@@ -13,8 +13,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - run: echo "DB_PASSWORD=ci-$GITHUB_RUN_ID" > .env
       - run: docker compose up -d --build --wait
+        env:
+          DB_PASSWORD: ${{ github.run_id }}
       - run: sh tests/smoke.sh
       - if: failure()
         run: docker compose logs
