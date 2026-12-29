@@ -4,12 +4,12 @@
     <a class="p-2 text-dark" href="index.php">Hlavní stranka</a>
     <a class="p-2 text-dark" href="contacts.php">Kontakt</a>
     <?php
-      if (isset($_COOKIE["login"]))
+      if (current_user() !== null)
         echo '<a class="p-2 text-dark" href="article.php">Přidat článek</a>';
     ?>
   </nav>
   <?php
-    if (!isset($_COOKIE["login"])):
+    if (current_user() === null):
   ?>
   <a class="btn btn-outline-primary mr-2 mb-2" href="auth.php">Přihlaste se</a>
   <a class="btn btn-outline-primary mb-2" href="reg.php">Registrace</a>

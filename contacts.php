@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/blocks/session.php'; ?>
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -30,7 +31,7 @@
           </button>
 
           <div class="alert alert-success mt-3" role="alert">
-            Kliknutím na toto tlačítko odesíláte zprávu tvůrci tohoto webu. Nechte svůj platný e-mail, aby vám mohl odpovědět. &U+1F601	
+            Kliknutím na toto tlačítko odesíláte zprávu tvůrci tohoto webu. Nechte svůj platný e-mail, aby vám mohl odpovědět. &#x1F601;	
           </div>
 
         </form>
@@ -41,7 +42,7 @@
   </main>
 
   <?php require 'blocks/footer.php'; ?>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
 
   <script>
     $('#mess_send').click(function () {
@@ -56,8 +57,8 @@
         data: {'username' : name, 'email' : email, 'mess' : mess},
         dataType: 'html',
         success: function(data) {
-          if(data == 'Готово') {
-            $('#mess_send').text('Все готово');
+          if(data == 'Hotovo') {
+            $('#mess_send').text('Zpráva odeslána');
             $('#errorBlock').hide();
             $('#username').val("");
             $('#email').val("");

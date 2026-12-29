@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/blocks/session.php'; ?>
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -42,7 +43,7 @@
   </main>
 
   <?php require 'blocks/footer.php'; ?>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
 
   <script>
     $('#reg_user').click(function (e) {
@@ -91,7 +92,7 @@
             $('#reg_user').text('Vše je připraveno');
             $('#errorBlock').hide();
             setTimeout(function(){ 
-              window.location.href = "http://wa.toad.cz/~iastrnik/auth.php";
+              window.location.href = "auth.php";
             }, 200);
           } else {
             $('#errorBlock').show();

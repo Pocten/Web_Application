@@ -1,6 +1,23 @@
 # Web_Application
-As part of the ZWA (web application foundations or zaklady webovych aplikaci) subject, a dynamic website was created where users can register, log in, publish articles on the site, each article can only be commented by a registered user. All fields are protected from sql injection or XSS scripting. There were three sql tables where the data was stored. 
 
-1) User data - login and password were stored in sql table (passwords were hashed and salted)
-2) Data with published articles
-3) Data with comments for each article
+School project for ZWA (basics of web applications): a site in Czech where people register, sign in, publish articles
+and comment on them. PHP, MariaDB, Bootstrap, jQuery.
+
+## Run
+
+```bash
+DB_PASSWORD=pick-one docker compose up --build
+```
+
+Open http://localhost:8080. The tables are created on the first start (`db/schema.sql`).
+
+The contact form sends mail with PHP `mail()`; it works only on a server that can send mail and otherwise says so.
+
+## Check
+
+```bash
+sh tests/smoke.sh
+```
+
+Passwords are stored with `password_hash`, sign-in is a server session, everything written by people is escaped
+when shown, database queries are prepared.

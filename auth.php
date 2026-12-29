@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/blocks/session.php'; ?>
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -13,7 +14,7 @@
     <div class="row">
       <div class="col-md-8 mb-3">
         <?php
-          if (!isset($_COOKIE["login"])):
+          if (current_user() === null):
         ?>
         <h4>Přihlašovací formulář</h4>
         <form action="" method="post">
@@ -32,7 +33,7 @@
         <?php
           else:
         ?>
-        <h2><?=$_COOKIE['login']?></h2>  
+        <h2><?=h(current_user())?></h2>  
         <button class="btn btn-danger" id="exit_btn">Odhlásit se</button>
         <?php
           endif;
@@ -44,7 +45,7 @@
   </main>
 
   <?php require 'blocks/footer.php'; ?>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
 
   <script>
     $('#exit_btn').click(function () {
@@ -76,7 +77,7 @@
             $('#errorBlock').hide();
             document.location.reload(true);
             setTimeout(function(){ 
-              window.location.href = "http://wa.toad.cz/~iastrnik/";
+              window.location.href = "index.php";
             }, 200);
           } else {
             $('#errorBlock').show();
